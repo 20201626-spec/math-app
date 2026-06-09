@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수학 노트 🔢</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&family=STIX+Two+Math&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fdf9f0;
+    --paper-dark: #f5eed8;
+    --line: #c8d9f0;
+    --line-faint: #ddeaf8;
+    --ink: #1a1a2e;
+    --ink-soft: #3a3a5c;
+    --pencil: #6b6b8a;
+    --red-pen: #c0392b;
+    --blue-pen: #1a56a0;
+    --green-pen: #1a7a3c;
+    --highlight: #fff176;
+    --highlight2: #b3e5fc;
+    --stamp: #e8440a;
+    --margin: #e88080;
+    --shadow: rgba(0,0,0,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #d4cfc7;
+    background-image: repeating-linear-gradient(45deg, #cbc6be 0px, #cbc6be 1px, transparent 0px, transparent 50%);
+    background-size: 20px 20px;
+    min-height: 100vh;
+    font-family: 'Noto Sans KR', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 120px;
+  }
+
+  /* ── 노트 커버 헤더 ── */
+  .notebook-header {
+    width: 100%;
+    max-width: 720px;
+    background: var(--blue-pen);
+    border-radius: 4px 4px 0 0;
+    padding: 14px 24px 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .notebook-header .icon { font-size: 28px; }
+  .notebook-header h1 {
+    font-family: 'Nanum Pen Script', cursive;
+    font-size: 28px;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+  .notebook-header .subtitle {
+    font-size: 11px;
+    color: rgba(255,255,255,0.75);
+    margin-left: auto;
+    text-align: right;
+    line-height: 1.5;
+  }
+
+  /* ── 노트 바인딩 링 ── */
+  .rings {
+    width: 100%;
+    max-width: 720px;
+    height: 18px;
+    background: #bbb;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 0 40px;
+  }
+  .ring {
+    width: 28px; height: 18px;
+    border-radius: 50%;
+    background: #888;
+    border: 3px solid #666;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+  }
+
+  /* ── 노트 페이지 ── */
+  .notebook-page {
+    width: 100%;
+    max-width: 720px;
+    background: var(--paper);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 4px 4px 16px var(--shadow), -1px 0 4px var(--shadow);
+  }
+
+  /* 줄 배경 */
+  .notebook-page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 31px,
+        var(--line) 31px,
+        var(--line) 32px
+      );
+    background-size: 100% 32px;
+    background-position: 0 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* 왼쪽 여백선 */
+  .notebook-page::after {
+    content: '';
+    position: absolute;
+    left: 64px;
+    top: 0; bottom: 0;
+    width: 2px;
+    background: var(--margin);
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page-inner {
+    position: relative;
+    z-index: 1;
+    padding: 20px 28px 28px 80px;
+  }
+
+  /* ── 질문 입력 영역 ── */
+  .question-area {
+    margin-bottom: 24px;
+  }
+  .question-label {
+    font-family: 'Nanum Pen Script', cursive;
+    font-size: 17px;
+    color: var(--red-pen);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .question-row {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+  }
+  .question-input {
+    flex: 1;
+    border: none;
+    border-bottom: 2.5px solid var(--blue-pen);
+    background: transparent;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 16px;
+    color: var(--ink);
+    padding: 8px 4px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .question-input::placeholder { color: var(--pencil); font-size: 14px; }
+  .question-input:focus { border-bottom-color: var(--red-pen); }
+
+  .ask-btn {
+    background: var(--blue-pen);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 0 20px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .ask-btn:hover { background: #1240a0; }
+  .ask-btn:active { transform: scale(0.97); }
+  .ask-btn:disabled { background: #aaa; cursor: not-allowed; }
+
+  /* ── 예시 태그 ── */
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .ex-tag {
+    background: var(--highlight);
+    border: 1px dashed #bbb;
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: background 0.15s;
+  }
+  .ex-tag:hover { background: #ffe082; }
+
+  /* ── 답변 영역 ── */
+  .answer-area {
+    min-height: 80px;
+  }
+
+  .answer-block {
+    animation: fadeSlideIn 0.4s ease;
+  }
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 현재 문제 표시 */
+  .current-question {
+    display: inline-block;
+    background: var(--highlight2);
+    border-left: 4px solid var(--blue-pen);
+    padding: 6px 14px;
+    border-radius: 0 6px 6px 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--blue-pen);
+    margin-bottom: 16px;
+  }
+
+  /* 단계 카드 */
+  .step-card {
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    position: relative;
+    box-shadow: 2px 2px 6px var(--shadow);
+  }
+  .step-card.highlight-step {
+    border-color: var(--blue-pen);
+    background: #f0f6ff;
+  }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .step-badge {
+    background: var(--blue-pen);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 12px;
+    white-space: nowrap;
+  }
+  .step-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .step-body {
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.8;
+  }
+  .step-body p { margin-bottom: 6px; }
+
+  /* 수식 표시 */
+  .math-display {
+    font-family: 'STIX Two Math', 'Noto Sans KR', serif;
+    font-size: 22px;
+    color: var(--red-pen);
+    text-align: center;
+    padding: 12px 0;
+    letter-spacing: 2px;
+    font-weight: 600;
+  }
+  .math-inline {
+    font-family: 'STIX Two Math', 'Noto Sans KR', serif;
+    font-size: 16px;
+    color: var(--red-pen);
+    font-weight: 600;
+    background: #fff8f8;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  /* 이유 박스 */
+  .reason-box {
+    background: #fffde7;
+    border: 1px dashed #f9a825;
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #5d4037;
+    line-height: 1.7;
+  }
+  .reason-box::before {
+    content: '💡 왜냐하면…  ';
+    font-weight: 700;
+    color: #f57c00;
+  }
+
+  /* 정답 강조 */
+  .answer-highlight {
+    background: var(--green-pen);
+    color: #fff;
+    font-size: 20px;
+    font-family: 'STIX Two Math', 'Noto Sans KR', serif;
+    font-weight: 700;
+    text-align: center;
+    padding: 14px;
+    border-radius: 8px;
+    margin: 8px 0 16px;
+    letter-spacing: 2px;
+    box-shadow: 0 3px 8px rgba(26,122,60,0.25);
+  }
+
+  /* 구분선 */
+  .section-divider {
+    border: none;
+    border-top: 1.5px dashed #d0d0d0;
+    margin: 20px 0;
+  }
+
+  /* 연습 문제 박스 */
+  .practice-box {
+    background: var(--paper-dark);
+    border: 2px solid #c8a96e;
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-top: 16px;
+  }
+  .practice-title {
+    font-family: 'Nanum Pen Script', cursive;
+    font-size: 20px;
+    color: var(--stamp);
+    margin-bottom: 10px;
+  }
+  .practice-question {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .practice-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .practice-input {
+    border: none;
+    border-bottom: 2px solid #c8a96e;
+    background: transparent;
+    font-size: 18px;
+    font-family: 'STIX Two Math', 'Noto Sans KR', serif;
+    width: 80px;
+    text-align: center;
+    outline: none;
+    color: var(--red-pen);
+    padding: 4px;
+  }
+  .practice-check-btn {
+    background: var(--stamp);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    transition: background 0.15s;
+  }
+  .practice-check-btn:hover { background: #c0390a; }
+  .practice-result {
+    margin-top: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    min-height: 22px;
+  }
+  .practice-result.correct { color: var(--green-pen); }
+  .practice-result.wrong { color: var(--red-pen); }
+
+  /* 로딩 스피너 */
+  .loading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 24px 0;
+    color: var(--pencil);
+    font-size: 14px;
+  }
+  .spinner {
+    width: 22px; height: 22px;
+    border: 3px solid var(--line);
+    border-top-color: var(--blue-pen);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── 하단 고정 버튼 ── */
+  .bottom-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(253,249,240,0.97);
+    border-top: 2px solid var(--line);
+    padding: 12px 24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    z-index: 100;
+    backdrop-filter: blur(4px);
+    max-width: 720px;
+    margin: 0 auto;
+    /* centering trick */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    border-radius: 0;
+  }
+
+  .action-btn {
+    border: 2px solid;
+    border-radius: 8px;
+    padding: 9px 18px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-similar {
+    background: var(--stamp);
+    border-color: var(--stamp);
+    color: #fff;
+  }
+  .btn-similar:hover { background: #c0390a; border-color: #c0390a; }
+  .btn-easier {
+    background: #fff;
+    border-color: var(--green-pen);
+    color: var(--green-pen);
+  }
+  .btn-easier:hover { background: #e8f5e9; }
+  .action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* 에러 */
+  .error-msg {
+    color: var(--red-pen);
+    font-size: 14px;
+    padding: 12px;
+    background: #fff0ee;
+    border-radius: 6px;
+    border-left: 4px solid var(--red-pen);
+  }
+
+  /* 페이지 번호 */
+  .page-number {
+    text-align: right;
+    font-family: 'Nanum Pen Script', cursive;
+    font-size: 15px;
+    color: var(--pencil);
+    padding-top: 8px;
+  }
+
+  /* 반응형 */
+  @media (max-width: 500px) {
+    .page-inner { padding-left: 56px; padding-right: 16px; }
+    .math-display { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 노트 커버 헤더 -->
+<div class="notebook-header">
+  <span class="icon">📓</span>
+  <h1>수학 노트</h1>
+  <div class="subtitle">초등 2~4학년<br>수학 개념 익히기</div>
+</div>
+<div class="rings">
+  <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+  <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+  <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+</div>
+
+<!-- 노트 페이지 -->
+<div class="notebook-page">
+  <div class="page-inner">
+
+    <!-- 질문 입력 -->
+    <div class="question-area">
+      <div class="question-label">✏️ 궁금한 수학 문제를 물어봐!</div>
+      <div class="question-row">
+        <input
+          class="question-input"
+          id="questionInput"
+          type="text"
+          placeholder="예: 36 나누기 4를 왜 9라고 해? / 3×7은 왜 21이야?"
+          autocomplete="off"
+        />
+        <button class="ask-btn" id="askBtn" onclick="askQuestion()">물어보기 →</button>
+      </div>
+      <div class="examples">
+        <span class="ex-tag" onclick="setExample(this)">36 ÷ 4 = 9 왜?</span>
+        <span class="ex-tag" onclick="setExample(this)">3 × 7 = 21 왜?</span>
+        <span class="ex-tag" onclick="setExample(this)">48 + 35는 어떻게 계산해?</span>
+        <span class="ex-tag" onclick="setExample(this)">72 - 28은 어떻게 해?</span>
+        <span class="ex-tag" onclick="setExample(this)">분수 1/2 + 1/4는 왜 3/4야?</span>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+
+    <!-- 답변 출력 영역 -->
+    <div class="answer-area" id="answerArea">
+      <div style="text-align:center; padding: 32px 0; color: var(--pencil);">
+        <div style="font-family:'Nanum Pen Script',cursive; font-size:22px; margin-bottom:8px;">어떤 문제든 물어봐! 🙋</div>
+        <div style="font-size:13px;">위에 궁금한 수학 문제를 입력하면<br>단계별로 자세히 설명해 줄게 😊</div>
+      </div>
+    </div>
+
+    <div class="page-number" id="pageNumber"></div>
+  </div>
+</div>
+
+<!-- 하단 버튼 바 -->
+<div class="bottom-bar">
+  <button class="action-btn btn-easier" id="easierBtn" onclick="requestEasier()" disabled>🌱 더 쉽게 설명해줘</button>
+  <button class="action-btn btn-similar" id="similarBtn" onclick="requestSimilar()" disabled>🎲 비슷한 문제 내줘</button>
+</div>
+
+<script>
+// ── 상태 ──
+let currentQuestion = '';
+let currentExplanation = '';
+let pageCount = 1;
+let practiceAnswer = null;
+
+const SYSTEM_PROMPT = `
+너는 초등학교 2~4학년 학생에게 수학을 가르치는 선생님이야.
+학생이 수학 문제나 개념에 대해 질문하면, 아래 JSON 형식으로만 정확히 응답해.
+다른 설명이나 마크다운 코드 블록(backtick)은 절대 쓰지 마. 순수 JSON만 반환해.
+
+응답 JSON 형식:
+{
+  "topic": "문제/개념 이름 (예: 나눗셈, 곱셈 등)",
+  "question_display": "문제를 수식으로 표현 (예: 36 ÷ 4 = ?)",
+  "steps": [
+    {
+      "step_num": 1,
+      "title": "단계 제목",
+      "explanation": "학생 눈높이에 맞는 설명 (HTML 없이 순수 텍스트, 줄바꿈은 \\n 사용)",
+      "math": "이 단계의 핵심 수식 (없으면 빈 문자열)",
+      "reason": "왜 이렇게 하는지 이유 (항상 작성)"
+    }
+  ],
+  "final_answer": "최종 답 (예: 9)",
+  "final_display": "최종 수식 (예: 36 ÷ 4 = 9)",
+  "summary": "한 문장 요약",
+  "practice": {
+    "question": "비슷한 유형 연습 문제 (숫자만 바꿔서, 예: 28 ÷ 4 = ?)",
+    "question_display": "수식 표현 (예: 28 ÷ 4 = ?)",
+    "answer": "정답 (숫자만)",
+    "hint": "힌트 한 줄"
+  }
+}
+
+규칙:
+- 단계는 3~5개로 나눠
+- 설명은 쉽고 친근하게, 반말로
+- 수식은 × ÷ 기호를 사용해
+- 학년에 맞게: 덧셈/뺄셈은 받아올림/받아내림 포함, 곱셈/나눗셈은 구구단 범위
+`;
+
+const EASIER_SYSTEM = `
+너는 초등학교 2~4학년 학생에게 수학을 가르치는 선생님이야.
+아래 수학 문제/개념을 전보다 더 쉽게, 더 구체적인 예시(사탕, 사과 등 실생활)를 들어 설명해줘.
+그림으로 표현할 수 있는 경우 숫자 기호(○ △ ★ 등)를 텍스트로 활용해 시각적으로 보여줘.
+JSON 형식으로만 응답해. 다른 텍스트나 마크다운은 절대 쓰지 마.
+SYSTEM_PROMPT와 동일한 JSON 형식을 사용해.
+`;
+
+// ── API 호출 ──
+async function callClaude(messages, systemPrompt) {
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1500,
+      system: systemPrompt,
+      messages
+    })
+  });
+  if (!response.ok) throw new Error(`API 오류: ${response.status}`);
+  const data = await response.json();
+  const text = data.content.map(b => b.text || '').join('');
+  // JSON만 추출 (코드블록 등 제거)
+  const match = text.match(/\{[\s\S]*\}/);
+  if (!match) throw new Error('응답을 이해하지 못했어요.');
+  return JSON.parse(match[0]);
+}
+
+// ── 질문하기 ──
+async function askQuestion() {
+  const input = document.getElementById('questionInput');
+  const q = input.value.trim();
+  if (!q) { input.focus(); return; }
+
+  currentQuestion = q;
+  pageCount++;
+  setLoading(true);
+  disableButtons(true);
+
+  try {
+    const data = await callClaude(
+      [{ role: 'user', content: q }],
+      SYSTEM_PROMPT
+    );
+    currentExplanation = JSON.stringify(data);
+    renderAnswer(data);
+    disableButtons(false);
+  } catch (e) {
+    showError(e.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ── 더 쉽게 ──
+async function requestEasier() {
+  if (!currentQuestion) return;
+  setLoading(true);
+  disableButtons(true);
+
+  try {
+    const data = await callClaude(
+      [{ role: 'user', content: `이 문제를 더 쉽게 설명해줘: ${currentQuestion}` }],
+      EASIER_SYSTEM + '\n' + SYSTEM_PROMPT
+    );
+    currentExplanation = JSON.stringify(data);
+    renderAnswer(data, true);
+    disableButtons(false);
+  } catch (e) {
+    showError(e.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ── 비슷한 문제 ──
+async function requestSimilar() {
+  if (!currentExplanation) return;
+  const prev = JSON.parse(currentExplanation);
+  setLoading(true);
+  disableButtons(true);
+
+  try {
+    const prompt = `이전 문제: "${prev.question_display}" (유형: ${prev.topic})
+같은 유형이지만 숫자를 완전히 다르게 바꿔서 새 문제를 만들어줘.
+이전 문제와 같은 JSON 형식으로 응답해.`;
+    const data = await callClaude(
+      [{ role: 'user', content: prompt }],
+      SYSTEM_PROMPT
+    );
+    currentQuestion = data.question_display;
+    currentExplanation = JSON.stringify(data);
+    renderAnswer(data);
+    disableButtons(false);
+    document.getElementById('questionInput').value = data.question_display;
+  } catch (e) {
+    showError(e.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ── 렌더링 ──
+function renderAnswer(data, isEasier = false) {
+  const area = document.getElementById('answerArea');
+  practiceAnswer = data.practice?.answer ?? null;
+
+  let html = `<div class="answer-block">`;
+
+  // 문제 표시
+  if (isEasier) {
+    html += `<div class="current-question">🌱 더 쉬운 설명: ${escHtml(data.question_display)}</div>`;
+  } else {
+    html += `<div class="current-question">📌 ${escHtml(data.question_display)}</div>`;
+  }
+
+  // 단계들
+  data.steps.forEach((step, i) => {
+    const isLast = i === data.steps.length - 1;
+    html += `
+    <div class="step-card ${isLast ? 'highlight-step' : ''}">
+      <div class="step-header">
+        <span class="step-badge">단계 ${step.step_num}</span>
+        <span class="step-title">${escHtml(step.title)}</span>
+      </div>
+      <div class="step-body">
+        ${step.explanation.split('\\n').map(l => `<p>${escHtml(l)}</p>`).join('')}
+        ${step.math ? `<div class="math-display">${escHtml(step.math)}</div>` : ''}
+        ${step.reason ? `<div class="reason-box">${escHtml(step.reason)}</div>` : ''}
+      </div>
+    </div>`;
+  });
+
+  // 최종 답
+  html += `<div class="answer-highlight">✅ 정답: ${escHtml(data.final_display)}</div>`;
+
+  // 요약
+  if (data.summary) {
+    html += `<div style="font-size:13px;color:var(--pencil);margin-bottom:16px;padding-left:4px;">💬 ${escHtml(data.summary)}</div>`;
+  }
+
+  // 연습 문제
+  if (data.practice) {
+    html += `
+    <div class="practice-box">
+      <div class="practice-title">📝 연습 문제</div>
+      <div class="practice-question">${escHtml(data.practice.question)}</div>
+      <div style="font-size:12px;color:var(--pencil);margin-bottom:10px;">힌트: ${escHtml(data.practice.hint)}</div>
+      <div class="practice-input-row">
+        <span style="font-size:15px;color:var(--ink-soft);">${escHtml(data.practice.question_display.replace('?', ''))}</span>
+        <input class="practice-input" id="practiceInput" type="number" placeholder="?" />
+        <button class="practice-check-btn" onclick="checkPractice()">확인!</button>
+      </div>
+      <div class="practice-result" id="practiceResult"></div>
+    </div>`;
+  }
+
+  html += `</div>`;
+
+  area.innerHTML = html;
+  document.getElementById('pageNumber').textContent = `— ${pageCount} —`;
+
+  // 입력 이벤트
+  const pi = document.getElementById('practiceInput');
+  if (pi) pi.addEventListener('keydown', e => { if (e.key === 'Enter') checkPractice(); });
+}
+
+// ── 연습문제 확인 ──
+function checkPractice() {
+  const input = document.getElementById('practiceInput');
+  const result = document.getElementById('practiceResult');
+  if (!input || !result) return;
+  const val = input.value.trim();
+  if (!val) return;
+
+  if (val === String(practiceAnswer)) {
+    result.className = 'practice-result correct';
+    result.textContent = '🎉 정답이야! 잘했어~';
+  } else {
+    result.className = 'practice-result wrong';
+    result.textContent = `💪 다시 해봐! 정답은 ${practiceAnswer}이야.`;
+  }
+}
+
+// ── 로딩 ──
+function setLoading(on) {
+  const area = document.getElementById('answerArea');
+  if (on) {
+    area.innerHTML = `
+      <div class="loading">
+        <div class="spinner"></div>
+        <span>열심히 생각하는 중… 잠깐만 기다려!</span>
+      </div>`;
+    document.getElementById('askBtn').disabled = true;
+    document.getElementById('pageNumber').textContent = '';
+  } else {
+    document.getElementById('askBtn').disabled = false;
+  }
+}
+
+function disableButtons(on) {
+  document.getElementById('similarBtn').disabled = on;
+  document.getElementById('easierBtn').disabled = on;
+}
+
+function showError(msg) {
+  document.getElementById('answerArea').innerHTML =
+    `<div class="error-msg">😥 앗, 오류가 생겼어! ${escHtml(msg)}<br>다시 한 번 물어봐줘!</div>`;
+}
+
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function setExample(el) {
+  document.getElementById('questionInput').value = el.textContent.trim();
+  document.getElementById('questionInput').focus();
+}
+
+// Enter 키
+document.getElementById('questionInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') askQuestion();
+});
+</script>
+</body>
+</html>
